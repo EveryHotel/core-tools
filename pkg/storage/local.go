@@ -55,6 +55,15 @@ func (s *localStorage) Get(ctx context.Context, path string, opts ...GetOption) 
 		return nil, err
 	}
 
+	options := applyOptions(opts)
+	if options.rangeFrom != nil {
+		offset := *options.rangeFrom
+		if _, err = f.Seek(offset, io.SeekStart); err != nil {
+			_ = f.Close()
+			return nil, fmt.Errorf("cannot seek file: %w", err)
+		}
+	}
+
 	return f, nil
 }
 
